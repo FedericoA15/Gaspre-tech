@@ -45,6 +45,37 @@ Junto al código fuente, notarás un directorio `.atl/`. En lugar de utilizar LL
 
 Para preservar además el **proceso de pensamiento arquitectónico**, extrajimos resoluciones heurísticas hacia la carpeta `Obsidian/`. Ese folder está preparado y formateado como **Vault técnico (Second Brain)**. Puedes abrir directamente dicha carpeta nativamente con Obsidian para navegar las decisiones de infraestructura, ejemplos de fallas y blindajes mediante visualización interna con *backlinks*.
 
+### 🚀 Integración en APIs HTTP (Ejemplo Real)
+Al estar diseñado como una arquitectura de *Dominio Puro*, este módulo es agnóstico del Framework HTTP, lo que lo hace fácilmente conectable. 
+Acá tenés un ejemplo de cómo se integraría en un controlador de **Express.js**:
+
+```javascript
+import express from 'express';
+// Importando la lógica transpilada
+import { analyzeStructure, moveCategory } from './dist/operations';
+
+const app = express();
+app.use(express.json());
+
+// Endpoint que recibe el JSON asqueroso de Base de Datos y lo pasa por el analizador
+app.post('/api/categories/analyze', (req, res) => {
+    // Si viene roto, el analizador lo absorbe y devuelve las Anomalías elegantemente
+    const report = analyzeStructure(req.body);
+    res.status(200).json(report); 
+});
+
+// Endpoint inmutable para movimiento topológico
+app.patch('/api/categories/move/:id', (req, res) => {
+    try {
+        const result = moveCategory(req.body.tree, Number(req.params.id), req.body.newParentId);
+        res.status(200).json(result);
+    } catch (error) {
+        // Acá atrapa y devuelve limpiamente si intentan mover a un padre nulo o cíclico.
+        res.status(400).json({ error: error.message });
+    }
+});
+```
+
 ## 📊 Análisis Técnico
 
 ### Complejidad Temporal y Espacial
